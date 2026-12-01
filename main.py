@@ -1,11 +1,10 @@
 import json,os,sys,urllib.request as u
 U=os.environ.get("MAKEFUN_ENV_URL") or sys.exit("no env")
-F="abcdefgh"
 RK=[i//4 for i in range(32)]
 FL=[(i%4)*2+(i//4)%2 for i in range(32)]
-NM=[F[FL[i]]+str(RK[i]+1) for i in range(32)]
+NM=[chr(97+FL[i])+str(RK[i]+1) for i in range(32)]
 def S(r,f):
- return r*4+(f//2 if r%2==0 else (f-1)//2) if 0<=r<8 and 0<=f<8 else -1
+ return r*4+(f-(r&1))//2 if 0<=r<8 and 0<=f<8 else -1
 ST=[[-1]*4 for _ in range(32)]
 JP=[[None]*4 for _ in range(32)]
 MID=[[-1]*32 for _ in range(32)]
@@ -24,16 +23,11 @@ M=100000
 ND=[0];BG=25000;TT={}
 class A(Exception):pass
 def ev(b):
- s=0
- for i,p in enumerate(b):
-  if p==1:s+=PM[i]
-  elif p==2:s+=PK[i]
-  elif p==-1:s-=PM[31-i]
-  elif p==-2:s-=PK[31-i]
- return s
+ return sum(PM[i] if p==1 else PK[i] if p==2 else -PM[31-i] if p==-1 else -PK[31-i] if p==-2 else 0 for i,p in enumerate(b))
+def DS(p):return (0,1,2,3) if p*p==4 else (2,3) if p>0 else (0,1)
 def jumps(b,i,p,path,out):
  any=False
- ds=(0,1,2,3) if abs(p)==2 else ((2,3) if p>0 else (0,1))
+ ds=DS(p)
  for d in ds:
   j=JP[i][d]
   if not j:continue
@@ -50,7 +44,7 @@ def gen(b,s):
  if out:return out
  for i,p in enumerate(b):
   if p*s>0:
-   ds=(0,1,2,3) if abs(p)==2 else ((2,3) if s>0 else (0,1))
+   ds=DS(p)
    for d in ds:
     t=ST[i][d]
     if t>=0 and b[t]==0:out.append([i,t])
@@ -94,8 +88,11 @@ def sr(b,s,d,a,be,pl):
  if e and e[3] in mv:mv=[e[3]]+[m for m in mv if m!=e[3]]
  else:mv.sort(key=lambda m:(-(len(m)-1),-((b[m[0]]==1 and RK[m[-1]]==7) or (b[m[0]]==-1 and RK[m[-1]]==0))))
  best=-M;bm=mv[0]
- for m in mv:
-  v=-sr(apply(b,m),-s,d-1+(abs(RK[m[1]]-RK[m[0]])==2),-be,-a,pl+1)
+ for n,m in enumerate(mv):
+  rd=d-1+(abs(RK[m[1]]-RK[m[0]])==2)
+  if n>1 and d>=3 and len(m)==2:rd-=2
+  v=-sr(apply(b,m),-s,rd,-be,-a,pl+1)
+  if rd<d-1 and v>a:v=-sr(apply(b,m),-s,d-1,-be,-a,pl+1)
   if v>best:best=v;bm=m
   if v>a:a=v
   if a>=be:break
