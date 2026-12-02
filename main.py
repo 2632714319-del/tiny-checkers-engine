@@ -17,10 +17,10 @@ for i in range(32):
 PM=[0]*32;PK=[0]*32
 for i in range(32):
  r=RK[i];f=FL[i];c=3-min(abs(f-3),abs(f-4))
- PM[i]=100+11*r+4*c+(8 if r==0 else 0)
+ PM[i]=100+15*r+4*c+(8 if r==0 else 0)
  PK[i]=275+4*c+2*(3-min(abs(r-3),abs(r-4)))
 M=100000
-ND=[0];BG=25000;TT={}
+ND=[0];BG=30000;TT={}
 class A(Exception):pass
 def ev(b):
  return sum(PM[i] if p==1 else PK[i] if p==2 else -PM[31-i] if p==-1 else -PK[31-i] if p==-2 else 0 for i,p in enumerate(b))
