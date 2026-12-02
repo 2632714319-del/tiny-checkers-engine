@@ -17,8 +17,8 @@ for i in range(32):
 PM=[0]*32;PK=[0]*32
 for i in range(32):
  r=RK[i];f=FL[i];c=3-min(abs(f-3),abs(f-4))
- PM[i]=100+7*r+2*c+(6 if r==0 else 0)
- PK[i]=275+2*c+2*(3-min(abs(r-3),abs(r-4)))
+ PM[i]=100+11*r+4*c+(8 if r==0 else 0)
+ PK[i]=275+4*c+2*(3-min(abs(r-3),abs(r-4)))
 M=100000
 ND=[0];BG=25000;TT={}
 class A(Exception):pass
@@ -90,7 +90,7 @@ def sr(b,s,d,a,be,pl):
  best=-M;bm=mv[0]
  for n,m in enumerate(mv):
   rd=d-1+(abs(RK[m[1]]-RK[m[0]])==2)
-  if n>1 and d>=3 and len(m)==2:rd-=2
+  if n>1 and d>=3 and len(m)==2:rd-=1
   v=-sr(apply(b,m),-s,rd,-be,-a,pl+1)
   if rd<d-1 and v>a:v=-sr(apply(b,m),-s,d-1,-be,-a,pl+1)
   if v>best:best=v;bm=m
@@ -101,14 +101,14 @@ def sr(b,s,d,a,be,pl):
 def choose(pos,legal):
  f=pos.split();b=[{'.':0,'b':1,'B':2,'w':-1,'W':-2}[c] for c in f[0]];s=1 if f[1]=='b' else -1
  if len(legal)==1:return legal[0],0
- if len(TT)>200000:TT.clear()
+ if len(TT)>400000:TT.clear()
  mv=gen(b,s);best=None;bv=-M;ND[0]=0
  for d in range(1,15):
   try:
    if best:mv=[best]+[m for m in mv if m!=best]
    cur=None;cv=-M
    for m in mv:
-    v=-sr(apply(b,m),-s,d-1,-M,M,1)
+    v=-sr(apply(b,m),-s,d-1,-M,-cv,1)
     if v>cv:cv=v;cur=m
    bv=cv;best=cur
   except A:break
