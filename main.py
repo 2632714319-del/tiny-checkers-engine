@@ -101,7 +101,7 @@ def sr(b,s,d,a,be,pl):
 def choose(pos,legal):
  f=pos.split();b=[{'.':0,'b':1,'B':2,'w':-1,'W':-2}[c] for c in f[0]];s=1 if f[1]=='b' else -1
  if len(legal)==1:return legal[0],0
- if len(TT)>400000:TT.clear()
+ if len(TT)>800000:TT.clear()
  mv=gen(b,s);best=None;bv=-M;ND[0]=0
  for d in range(1,15):
   try:
